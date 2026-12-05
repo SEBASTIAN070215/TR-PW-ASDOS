@@ -6,81 +6,39 @@ use App\Models\Mechanic;
 use App\Models\ServiceType;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         User::create([
-            'name' => 'Admin Bengkel',
-            'email' => 'admin@bengkel.test',
-            'password' => bcrypt('password'),
-            'phone' => '081234567890',
-            'role' => 'admin',
+            'name' => 'Admin Bengkel', 'email' => 'admin@bengkel.test',
+            'password' => Hash::make('password'), 'role' => 'admin', 'phone' => '081200000001',
         ]);
-
         User::create([
-            'name' => 'Budi Santoso',
-            'email' => 'budi@bengkel.test',
-            'password' => bcrypt('password'),
-            'phone' => '081298765432',
-            'role' => 'user',
+            'name' => 'Pelanggan Demo', 'email' => 'user@bengkel.test',
+            'password' => Hash::make('password'), 'role' => 'user', 'phone' => '081200000002',
         ]);
 
-        User::create([
-            'name' => 'Siti Aminah',
-            'email' => 'siti@bengkel.test',
-            'password' => bcrypt('password'),
-            'phone' => '081311223344',
-            'role' => 'user',
-        ]);
+        $services = [
+            ['Ganti Oli Mesin', 'Penggantian oli mesin + cek filter.', 75000, 30],
+            ['Tune Up', 'Pembersihan karburator/injektor, busi, dan setel mesin.', 150000, 90],
+            ['Service Rem', 'Pemeriksaan dan penggantian kampas rem.', 120000, 60],
+            ['Service Besar', 'Overhaul mesin menyeluruh.', 650000, 240],
+            ['Ganti Ban', 'Pemasangan dan balancing ban.', 90000, 45],
+        ];
+        foreach ($services as [$name, $desc, $price, $dur]) {
+            ServiceType::create(['name' => $name, 'description' => $desc, 'price' => $price, 'duration_minutes' => $dur]);
+        }
 
-        ServiceType::insert([
-            [
-                'name' => 'Servis Ringan & Ganti Oli',
-                'description' => 'Pengecekan standar 15 titik, pembersihan filter udara, dan penggantian oli mesin.',
-                'base_price' => 150000,
-                'estimated_duration' => 60,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Tune Up & Servis Injeksi',
-                'description' => 'Pembersihan throttle body, kalibrasi injektor, dan penyetelan performa mesin.',
-                'base_price' => 300000,
-                'estimated_duration' => 120,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Servis Rem & Kaki-Kaki',
-                'description' => 'Pengecekan kampas rem depan-belakang, minyak rem, serta suspensi kendaraan.',
-                'base_price' => 200000,
-                'estimated_duration' => 90,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
-
-        Mechanic::insert([
-            [
-                'name' => 'Bang Jago',
-                'specialty' => 'Mesin & Kelistrikan',
-                'daily_quota' => 4,
-                'total_handled' => 0,
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Mas Eko',
-                'specialty' => 'Kaki-Kaki & Pengereman',
-                'daily_quota' => 3,
-                'total_handled' => 0,
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
+        $mechanics = [
+            ['Budi Santoso', 'Mesin', 5],
+            ['Andi Wijaya', 'Kelistrikan', 4],
+            ['Rudi Hartono', 'Rem & Suspensi', 6],
+        ];
+        foreach ($mechanics as [$name, $spec, $quota]) {
+            Mechanic::create(['name' => $name, 'specialty' => $spec, 'daily_quota' => $quota, 'is_active' => true]);
+        }
     }
 }

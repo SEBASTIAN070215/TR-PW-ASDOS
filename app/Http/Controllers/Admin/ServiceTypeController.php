@@ -11,17 +11,9 @@ class ServiceTypeController extends Controller
 {
     public function index(Request $request)
     {
-        $query = ServiceType::query();
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        $serviceTypes = $query->latest()->paginate(10)->withQueryString();
+        $serviceTypes = ServiceType::query()
+            ->when($request->q, fn ($q, $s) => $q->where('name', 'like', "%{$s}%"))
+            ->latest()->paginate(10)->withQueryString();
 
         return view('admin.service-types.index', compact('serviceTypes'));
     }
@@ -33,27 +25,15 @@ class ServiceTypeController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'base_price' => 'required|integer|min:0',
-            'estimated_duration' => 'required|integer|min:10',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        $data = $this->validated($request);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('service-types', 'public');
+            $data['image'] = $request->file('image')->store('service-types', 'public');
         }
 
-        ServiceType::create($validated);
+        ServiceType::create($data);
 
-        return redirect()->route('admin.service-types.index')
-            ->with('success', 'Jenis servis berhasil ditambahkan.');
-    }
-
-    public function show(ServiceType $serviceType)
-    {
-        return redirect()->route('admin.service-types.edit', $serviceType);
+        return redirect()->route('admin.service-types.index')->with('success', 'Layanan berhasil ditambahkan.');
     }
 
     public function edit(ServiceType $serviceType)
@@ -63,36 +43,42 @@ class ServiceTypeController extends Controller
 
     public function update(Request $request, ServiceType $serviceType)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'base_price' => 'required|integer|min:0',
-            'estimated_duration' => 'required|integer|min:10',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        $data = $this->validated($request);
 
         if ($request->hasFile('image')) {
-            if ($serviceType->image && Storage::disk('public')->exists($serviceType->image)) {
+            if ($serviceType->image) {
                 Storage::disk('public')->delete($serviceType->image);
             }
-            $validated['image'] = $request->file('image')->store('service-types', 'public');
+            $data['image'] = $request->file('image')->store('service-types', 'public');
         }
 
-        $serviceType->update($validated);
+        $serviceType->update($data);
 
-        return redirect()->route('admin.service-types.index')
-            ->with('success', 'Jenis servis berhasil diperbarui.');
+        return redirect()->route('admin.service-types.index')->with('success', 'Layanan berhasil diperbarui.');
     }
 
     public function destroy(ServiceType $serviceType)
     {
-        if ($serviceType->image && Storage::disk('public')->exists($serviceType->image)) {
-            Storage::disk('public')->delete($serviceType->image);
+        if ($serviceType->bookings()->exists()) {
+            return back()->with('error', 'Layanan tidak dapat dihapus karena sudah dipakai pada booking.');
         }
 
+        if ($serviceType->image) {
+            Storage::disk('public')->delete($serviceType->image);
+        }
         $serviceType->delete();
 
-        return redirect()->route('admin.service-types.index')
-            ->with('success', 'Jenis servis berhasil dihapus.');
+        return back()->with('success', 'Layanan berhasil dihapus.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'price' => ['required', 'numeric', 'min:0', 'max:999999999'],
+            'duration_minutes' => ['required', 'integer', 'min:15', 'max:720'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
     }
 }

@@ -10,17 +10,11 @@ class CatalogController extends Controller
 {
     public function index(Request $request)
     {
-        $query = ServiceType::query();
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        $serviceTypes = $query->orderBy('name')->paginate(9)->withQueryString();
+        $serviceTypes = ServiceType::query()
+            ->when($request->q, fn ($q, $s) => $q->where(function ($w) use ($s) {
+                $w->where('name', 'like', "%{$s}%")->orWhere('description', 'like', "%{$s}%");
+            }))
+            ->orderBy('name')->paginate(6)->withQueryString();
 
         return view('user.catalog.index', compact('serviceTypes'));
     }

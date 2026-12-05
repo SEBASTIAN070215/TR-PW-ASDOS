@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ServiceType extends Model
 {
-    protected $guarded = ['id'];
+    protected $fillable = ['name', 'description', 'price', 'duration_minutes', 'image'];
 
-    public function serviceBookings()
+    public function bookings(): HasMany
     {
-        return $this->hasMany(ServiceBooking::class);
+        return $this->hasMany(Booking::class);
     }
 }

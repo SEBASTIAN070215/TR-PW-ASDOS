@@ -11,33 +11,11 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <!-- Navigation Links -->
-<div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-    @if(auth()->user()->role === 'admin')
-        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-            Dashboard Admin
-        </x-nav-link>
-        <x-nav-link :href="route('admin.service-types.index')" :active="request()->routeIs('admin.service-types.*')">
-            Jenis Servis
-        </x-nav-link>
-        <x-nav-link :href="route('admin.mechanics.index')" :active="request()->routeIs('admin.mechanics.*')">
-            Data Mekanik
-        </x-nav-link>
-        <x-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
-            Kelola Booking
-        </x-nav-link>
-    @else
-        <x-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
-            Dashboard
-        </x-nav-link>
-        <x-nav-link :href="route('user.catalog.index')" :active="request()->routeIs('user.catalog.*')">
-            Katalog Servis
-        </x-nav-link>
-        <x-nav-link :href="route('user.bookings.index')" :active="request()->routeIs('user.bookings.*')">
-            Booking Saya
-        </x-nav-link>
-    @endif
-</div>
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    @include('layouts.partials.menu')
+                </div>
+            </div>
+
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
@@ -85,32 +63,13 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div class="pt-2 pb-3 space-y-1">
-    @if(auth()->user()->role === 'admin')
-        <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-            Dashboard Admin
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :href="route('admin.service-types.index')" :active="request()->routeIs('admin.service-types.*')">
-            Jenis Servis
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :href="route('admin.mechanics.index')" :active="request()->routeIs('admin.mechanics.*')">
-            Data Mekanik
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :href="route('admin.bookings.index')" :active="request()->routeIs('admin.bookings.*')">
-            Kelola Booking
-        </x-responsive-nav-link>
-    @else
-        <x-responsive-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
-            Dashboard
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :href="route('user.catalog.index')" :active="request()->routeIs('user.catalog.*')">
-            Katalog Servis
-        </x-responsive-nav-link>
-        <x-responsive-nav-link :href="route('user.bookings.index')" :active="request()->routeIs('user.bookings.*')">
-            Booking Saya
-        </x-responsive-nav-link>
-    @endif
-</div>
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+        <div class="pt-2 pb-3 space-y-1">
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+        </div>
+
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
             <div class="px-4">

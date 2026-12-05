@@ -3,13 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Mechanic extends Model
 {
-    protected $guarded = ['id'];
+    protected $fillable = ['name', 'specialty', 'photo', 'daily_quota', 'is_active', 'total_handled'];
 
-    public function serviceBookings()
+    protected $casts = ['is_active' => 'boolean'];
+
+    public function bookings(): HasMany
     {
-        return $this->hasMany(ServiceBooking::class);
+        return $this->hasMany(Booking::class);
     }
 }
